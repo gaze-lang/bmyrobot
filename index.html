@@ -610,7 +610,10 @@
     </div>
     <div class="field-row">
       <div class="field"><label for="fPhone">연락처</label><input id="fPhone" placeholder="010-0000-0000"></div>
-      <div class="field"><label for="fDate">희망 날짜</label><input id="fDate" type="date"></div>
+      <div class="field"><label for="fEmail">이메일</label><input id="fEmail" type="email" placeholder="name@company.com"></div>
+    </div>
+    <div class="field">
+      <label for="fDate">희망 날짜</label><input id="fDate" type="date">
     </div>
     <div class="field">
       <label for="fRobot">관심 로봇</label>
@@ -808,6 +811,9 @@ async function submitBooking(){
   if(!v("fName")||!v("fPhone")){
     st.textContent="성함과 연락처를 입력해 주세요."; st.style.color="#d0342c"; return;
   }
+  if(v("fEmail") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("fEmail"))){
+    st.textContent="이메일 주소 형식을 확인해 주세요."; st.style.color="#d0342c"; return;
+  }
   const trackKo = track==="live"?"Live (행사)":"Pro (산업/장기)";
   const subj=`${MAIL_TAG} ${track==="live"?"Live":"Pro"} 예약 문의 — ${v("fName")}`;
   const body=[
@@ -815,6 +821,7 @@ async function submitBooking(){
     `성함: ${v("fName")}`,
     `회사/기관: ${v("fOrg")||"-"}`,
     `연락처: ${v("fPhone")}`,
+    `이메일: ${v("fEmail")||"-"}`,
     `희망 날짜: ${v("fDate")||"-"}`,
     `관심 로봇: ${v("fRobot")||"미정"}`,
     ``,`내용:`,v("fMsg")
@@ -827,9 +834,10 @@ async function submitBooking(){
       const res=await fetch("https://api.web3forms.com/submit",{
         method:"POST",
         headers:{"Content-Type":"application/json",Accept:"application/json"},
-        body:JSON.stringify({access_key:WEB3FORMS_KEY,subject:subj,from_name:"B MY ROBOT 예약폼",
+        body:JSON.stringify(Object.assign({access_key:WEB3FORMS_KEY,subject:subj,from_name:"B MY ROBOT 예약폼",
           "트랙":trackKo,"성함":v("fName"),"회사/기관":v("fOrg")||"-","연락처":v("fPhone"),
-          "희망 날짜":v("fDate")||"-","관심 로봇":v("fRobot")||"미정","내용":v("fMsg")})
+          "이메일":v("fEmail")||"-","희망 날짜":v("fDate")||"-","관심 로봇":v("fRobot")||"미정","내용":v("fMsg")},
+          v("fEmail")?{replyto:v("fEmail")}:{}))
       });
       const data=await res.json();
       if(data.success){
